@@ -1,0 +1,223 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../../data/models/user_model.dart';
+import '../../../data/providers/api_provider.dart';
+import '../../../data/providers/confirm_dialog.dart';
+
+class UserController extends GetxController {
+  final ApiProvider _apiProvider = ApiProvider();
+  
+  var users = <UserModel>[].obs;
+  var isLoading = false.obs;
+
+  // Form Controllers
+  final nikController = TextEditingController();
+  final namaController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final hpController = TextEditingController();
+  final ktpController = TextEditingController();
+
+  // Dropdown Values
+  var selectedLevel = 5.obs; // Default to Supervisor (5) as per API
+  var selectedStatus = 1.obs; // 1 = Aktif
+
+  // Level Options
+  final List<Map<String, dynamic>> levelOptions = [
+    {'id': 1, 'name': '1. Manager/Finance'},
+    {'id': 2, 'name': '2. Operator Umum'},
+    {'id': 3, 'name': '3. Consignee'},
+    {'id': 4, 'name': '4. Shipper'},
+    {'id': 5, 'name': '5. Supervisor'},
+    {'id': 6, 'name': '6. Staf'},
+    {'id': 7, 'name': '7. Operator Muatan'},
+    {'id': 8, 'name': '8. Operator Bongkaran'},
+  ];
+
+  // Status Options
+  final List<Map<String, dynamic>> statusOptions = [
+    {'id': 1, 'name': '1. Aktif'},
+    {'id': 0, 'name': '0. Tidak Aktif'},
+  ];
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchUsers();
+  }
+
+  Future<void> fetchUsers() async {
+    isLoading.value = true;
+    try {
+      final data = await _apiProvider.getUsers();
+      users.assignAll(data);
+    } catch (e) {
+      debugPrint('Fetch Users Error: $e');
+      Get.snackbar('Error', 'Gagal mengambil data user',
+          backgroundColor: Colors.red, colorText: Colors.white);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  void clearForm() {
+    nikController.clear();
+    namaController.clear();
+    emailController.clear();
+    passwordController.clear();
+    hpController.clear();
+    ktpController.clear();
+    selectedLevel.value = 5;
+    selectedStatus.value = 1;
+  }
+
+  Future<void> addUser() async {
+    if (nikController.text.isEmpty || namaController.text.isEmpty || emailController.text.isEmpty || passwordController.text.isEmpty) {
+      Get.snackbar('Error', 'Nik, Nama, Email, dan Password wajib diisi',
+          backgroundColor: Colors.red, colorText: Colors.white);
+      debugPrint('Add User Error: Mandatory field kosong');
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      final data = {
+        'nik': nikController.text,
+        'nama': namaController.text,
+        'level_id': selectedLevel.value,
+        'email': emailController.text,
+        'password': passwordController.text,
+        'status_aktif': selectedStatus.value,
+        'hp': hpController.text,
+        'ktp': ktpController.text,
+      };
+
+      final response = await _apiProvider.createUser(data);
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        Get.back();
+        fetchUsers();
+        Get.snackbar('Sukses', 'User berhasil ditambahkan',
+            backgroundColor: Colors.green, colorText: Colors.white);
+        debugPrint('Add User Success');
+      } else {
+        final result = jsonDecode(response.body);
+        Get.snackbar('Gagal', result['message'] ?? 'Gagal menambah user',
+            backgroundColor: Colors.red, colorText: Colors.white);
+        debugPrint('Add User Failed: ${response.body}');
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Terjadi kesalahan sistem',
+          backgroundColor: Colors.red, colorText: Colors.white);
+      debugPrint('Add User Error: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> editUser(int id) async {
+    if (namaController.text.isEmpty || emailController.text.isEmpty) {
+       Get.snackbar('Error', 'Nama dan Email wajib diisi',
+          backgroundColor: Colors.red, colorText: Colors.white);
+       return;
+    }
+
+    isLoading.value = true;
+    try {
+      final data = {
+        'nik': nikController.text,
+        'nama': namaController.text,
+        'level_id': selectedLevel.value,
+        'email': emailController.text,
+        'status_aktif': selectedStatus.value,
+        'hp': hpController.text,
+        'ktp': ktpController.text,
+      };
+
+      if (passwordController.text.isNotEmpty) {
+        data['password'] = passwordController.text;
+      }
+
+      final response = await _apiProvider.updateUser(id, data);
+      if (response.statusCode == 200) {
+        Get.back();
+        fetchUsers();
+        Get.snackbar('Sukses', 'Data user berhasil diperbarui',
+            backgroundColor: Colors.green, colorText: Colors.white);
+        debugPrint('Edit User Success');
+      } else {
+        final result = jsonDecode(response.body);
+        Get.snackbar('Gagal', result['message'] ?? 'Gagal memperbarui user',
+            backgroundColor: Colors.red, colorText: Colors.white);
+        debugPrint('Edit User Failed: ${response.body}');
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Terjadi kesalahan sistem',
+          backgroundColor: Colors.red, colorText: Colors.white);
+      debugPrint('Edit User Error: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> deleteUser(int id) async {
+    ConfirmDialog.show(
+      title: 'Konfirmasi Hapus',
+      message: 'Apakah Anda yakin ingin menghapus user ini?',
+      icon: Icons.warning_amber_rounded,
+      onConfirm: () async {
+        isLoading.value = true;
+        try {
+          final response = await _apiProvider.deleteUser(id);
+          if (response.statusCode == 200 || response.statusCode == 204) {
+            fetchUsers();
+            Get.snackbar('Sukses', 'User berhasil dihapus',
+                backgroundColor: Colors.green, colorText: Colors.white);
+            debugPrint('Delete User Success');
+          } else {
+            Get.snackbar('Gagal', 'Gagal menghapus user',
+                backgroundColor: Colors.red, colorText: Colors.white);
+            debugPrint('Delete User Failed: ${response.body}');
+          }
+        } catch (e) {
+          Get.snackbar('Error', 'Terjadi kesalahan sistem',
+              backgroundColor: Colors.red, colorText: Colors.white);
+          debugPrint('Delete User Error: $e');
+        } finally {
+          isLoading.value = false;
+        }
+      },
+    );
+  }
+
+  void setFormForEdit(UserModel user) {
+    nikController.text = user.nik ?? '';
+    namaController.text = user.nama ?? '';
+    emailController.text = user.email ?? '';
+    hpController.text = user.hp ?? '';
+    ktpController.text = ''; // API might not return this easily
+    selectedLevel.value = user.levelId ?? 5;
+    selectedStatus.value = user.statusAktif ?? 1;
+    passwordController.clear();
+  }
+
+  String getLevelName(int? id) {
+    final level = levelOptions.firstWhere((element) => element['id'] == id, orElse: () => {'name': id?.toString() ?? '-'});
+    return level['name'];
+  }
+
+  String getStatusName(int? id) {
+    return id == 1 ? 'Aktif' : 'Tidak Aktif';
+  }
+
+  @override
+  void onClose() {
+    nikController.dispose();
+    namaController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    hpController.dispose();
+    ktpController.dispose();
+    super.onClose();
+  }
+}
