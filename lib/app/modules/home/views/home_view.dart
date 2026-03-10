@@ -12,10 +12,48 @@ class HomeView extends GetView<HomeController> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FE),
       appBar: AppBar(
-        title: Text(
-          'Logistik App',
-          style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
+        title: Obx(() {
+          String title = 'Logistik App';
+          switch (controller.selectedIndex.value) {
+            case 0: title = 'Dashboard'; break;
+            case 1: title = 'Ganti Password'; break;
+            case 2: title = 'Karyawan'; break;
+            case 3: title = 'Shipper'; break;
+            case 4: title = 'Consignee'; break;
+            case 5: title = 'Manajemen User'; break;
+            case 6: title = 'Jenis Order'; break;
+            case 7: title = 'Sub Order'; break;
+            case 8: title = 'Condition'; break;
+            case 9: title = 'Kategori Kas'; break;
+            case 10: title = 'Rekening'; break;
+            case 11: title = 'Tanda Tangan'; break;
+            case 12: title = 'Cap'; break;
+            case 13: title = 'Tambah Order'; break;
+            case 14: title = 'Semua Order'; break;
+            case 15: title = 'Jatuh Tempo'; break;
+            case 16: title = 'Periode'; break;
+            case 17: title = 'List Order'; break;
+            case 20: title = 'Kas Masuk'; break;
+            case 21: title = 'Kas Keluar'; break;
+            case 22: title = 'Kas Mutasi'; break;
+            case 23: title = 'Kas Keluar - Bulan'; break;
+            case 24: title = 'Beban Umum'; break;
+            case 25: title = 'Piutang Pribadi'; break;
+            case 26: title = 'Piutang Shipper'; break;
+            case 27: title = 'Piutang Lunas'; break;
+            case 28: title = 'Laporan Profit'; break;
+            case 29: title = 'Laporan Masuk'; break;
+            case 30: title = 'Laporan Piutang'; break;
+            case 19: title = 'Pengaturan'; break;
+          }
+          return Text(
+            title,
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          );
+        }),
         backgroundColor: const Color(0xFF1E3A8A),
         foregroundColor: Colors.white,
         elevation: 0,
