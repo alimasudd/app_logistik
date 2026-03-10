@@ -195,16 +195,27 @@ class UserView extends GetView<UserController> {
                     _buildInput(controller.namaController, hint: isEdit ? null : 'Silahkan mengisi nama User ...'),
                     const SizedBox(height: 16),
                     _buildLabel('Level_id :'),
-                    Obx(() => _buildDropdown<int>(
-                          value: controller.selectedLevel.value,
-                          items: controller.levelOptions.map((opt) {
-                            return DropdownMenuItem<int>(
-                              value: opt['id'],
-                              child: Text(opt['name'], style: GoogleFonts.poppins(fontSize: 14)),
-                            );
-                          }).toList(),
-                          onChanged: (val) => controller.selectedLevel.value = val!,
-                        )),
+                    Obx(() {
+                      // Safety check: Ensure current selectedLevel exists in levelOptions
+                      bool exists = controller.levelOptions.any((opt) => opt['id'] == controller.selectedLevel.value);
+                      if (!exists) {
+                        // If value 0 or not found, default to a valid ID (e.g., 5) to prevent crash
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          controller.selectedLevel.value = 5;
+                        });
+                      }
+                      
+                      return _buildDropdown<int>(
+                        value: exists ? controller.selectedLevel.value : 5,
+                        items: controller.levelOptions.map((opt) {
+                          return DropdownMenuItem<int>(
+                            value: opt['id'],
+                            child: Text(opt['name'], style: GoogleFonts.poppins(fontSize: 14)),
+                          );
+                        }).toList(),
+                        onChanged: (val) => controller.selectedLevel.value = val!,
+                      );
+                    }),
                     const SizedBox(height: 16),
                     _buildLabel('Email :'),
                     _buildInput(controller.emailController, hint: 'user@gmail.com'),
