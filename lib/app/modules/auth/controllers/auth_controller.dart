@@ -29,10 +29,12 @@ class AuthController extends GetxController {
   }
 
   Future<void> login() async {
+    if (loginEmailController.text.isEmpty || loginPasswordController.text.isEmpty) {
       Get.snackbar('Error', 'Email dan Password wajib diisi',
           backgroundColor: Colors.red, colorText: Colors.white);
       debugPrint('Login Error: Email atau Password kosong');
       return;
+    }
 
     isLoading.value = true;
     try {
