@@ -264,19 +264,27 @@ class UserView extends GetView<UserController> {
                         const SizedBox(width: 16),
                         Expanded(
                           flex: 2,
-                          child: ElevatedButton(
-                            onPressed: () => isEdit ? controller.editUser(user!.id!) : controller.addUser(),
+                          child: Obx(() => ElevatedButton(
+                            onPressed: controller.isFormLoading.value 
+                                ? null 
+                                : () => isEdit ? controller.editUser(user!.id!) : controller.addUser(),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1E3A8A), // Base App Color
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
-                            child: Text(
-                              'SIMPAN',
-                              style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16),
-                            ),
-                          ),
+                            child: controller.isFormLoading.value
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                  )
+                                : Text(
+                                    'SIMPAN',
+                                    style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16),
+                                  ),
+                          )),
                         ),
                       ],
                     ),

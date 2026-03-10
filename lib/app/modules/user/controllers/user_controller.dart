@@ -11,6 +11,7 @@ class UserController extends GetxController {
   var users = <UserModel>[].obs;
   var isLoading = false.obs;
   var isMoreLoading = false.obs;
+  var isFormLoading = false.obs; // Loader khusus untuk form CRUD
   var currentPage = 1;
   var lastPage = 1;
   final scrollController = ScrollController();
@@ -130,7 +131,7 @@ class UserController extends GetxController {
       return;
     }
 
-    isLoading.value = true;
+    isFormLoading.value = true;
     try {
       final data = {
         'nik': nikController.text,
@@ -148,7 +149,7 @@ class UserController extends GetxController {
       final result = jsonDecode(response.body);
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        Get.back();
+        if (Get.isBottomSheetOpen ?? false) Get.back(); // Tutup bottomsheet jika terbuka
         fetchUsers();
         Get.snackbar('Sukses', 'User berhasil ditambahkan',
             backgroundColor: Colors.green, colorText: Colors.white);
@@ -182,7 +183,7 @@ class UserController extends GetxController {
           backgroundColor: Colors.red, colorText: Colors.white);
       debugPrint('Add User Error: $e');
     } finally {
-      isLoading.value = false;
+      isFormLoading.value = false;
     }
   }
 
@@ -193,7 +194,7 @@ class UserController extends GetxController {
        return;
     }
 
-    isLoading.value = true;
+    isFormLoading.value = true;
     try {
       final data = {
         'nik': nikController.text,
@@ -214,7 +215,7 @@ class UserController extends GetxController {
       final result = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-        Get.back();
+        if (Get.isBottomSheetOpen ?? false) Get.back(); // Tutup bottomsheet jika terbuka
         fetchUsers();
         Get.snackbar('Sukses', 'Data user berhasil diperbarui',
             backgroundColor: Colors.green, colorText: Colors.white);
@@ -248,7 +249,7 @@ class UserController extends GetxController {
           backgroundColor: Colors.red, colorText: Colors.white);
       debugPrint('Edit User Error: $e');
     } finally {
-      isLoading.value = false;
+      isFormLoading.value = false;
     }
   }
 
