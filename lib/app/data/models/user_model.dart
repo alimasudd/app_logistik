@@ -8,6 +8,7 @@ class UserModel {
   int? statusAktif;
   String? jabatan;
   int? jabatanId;
+  String? ktp;
 
   UserModel({
     this.id,
@@ -19,6 +20,7 @@ class UserModel {
     this.statusAktif,
     this.jabatan,
     this.jabatanId,
+    this.ktp,
   });
 
   UserModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +33,7 @@ class UserModel {
     statusAktif = json['status_aktif'];
     jabatan = json['jabatan'];
     jabatanId = json['jabatan_id'];
+    ktp = json['ktp'];
   }
 
   Map<String, dynamic> toJson() {
@@ -44,6 +47,7 @@ class UserModel {
     data['status_aktif'] = statusAktif;
     data['jabatan'] = jabatan;
     data['jabatan_id'] = jabatanId;
+    data['ktp'] = ktp;
     return data;
   }
 }
