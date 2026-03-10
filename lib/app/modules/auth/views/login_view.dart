@@ -83,12 +83,12 @@ class LoginView extends GetView<AuthController> {
                     controller: controller.loginPasswordController,
                     hintText: 'Min. 8 karakter',
                     isPassword: true,
-                    obscureText: !controller.isPasswordVisible.value,
+                    obscureText: !controller.isPasswordVisibleLogin.value,
                     prefixIcon: Icons.lock_outline_rounded,
-                    suffixIcon: controller.isPasswordVisible.value 
+                    suffixIcon: controller.isPasswordVisibleLogin.value 
                         ? Icons.visibility_off_outlined 
                         : Icons.visibility_outlined,
-                    onSuffixTap: () => controller.togglePasswordVisibility(),
+                    onSuffixTap: () => controller.togglePasswordVisibilityLogin(),
                   )),
                   const SizedBox(height: 16),
                   

@@ -23,8 +23,12 @@ class AuthController extends GetxController {
   final regEmailController = TextEditingController();
   final regPasswordController = TextEditingController();
 
-  void togglePasswordVisibility() {
-    isPasswordVisible.value = !isPasswordVisible.value;
+  void togglePasswordVisibilityLogin() {
+    isPasswordVisibleLogin.value = !isPasswordVisibleLogin.value;
+  }
+
+  void togglePasswordVisibilityRegister() {
+    isPasswordVisibleRegister.value = !isPasswordVisibleRegister.value;
   }
 
   Future<void> login() async {

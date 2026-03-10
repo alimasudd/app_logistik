@@ -84,15 +84,17 @@ class RegisterView extends GetView<AuthController> {
               ),
               const SizedBox(height: 20),
               
-              // Password Field
-              _buildLabel('Password'),
-              const SizedBox(height: 8),
-              _buildTextField(
+              Obx(() => _buildTextField(
                 controller: controller.regPasswordController,
                 hintText: 'Min. 8 karakter',
                 prefixIcon: Icons.lock_outline_rounded,
                 isPassword: true,
-              ),
+                obscureText: !controller.isPasswordVisibleRegister.value,
+                suffixIcon: controller.isPasswordVisibleRegister.value 
+                    ? Icons.visibility_off_outlined 
+                    : Icons.visibility_outlined,
+                onSuffixTap: () => controller.togglePasswordVisibilityRegister(),
+              )),
               const SizedBox(height: 40),
               
               // Register Button
@@ -168,7 +170,10 @@ class RegisterView extends GetView<AuthController> {
     required TextEditingController controller,
     required String hintText,
     required IconData prefixIcon,
+    IconData? suffixIcon,
     bool isPassword = false,
+    bool obscureText = false,
+    VoidCallback? onSuffixTap,
     TextInputType keyboardType = TextInputType.text,
   }) {
     return Container(
@@ -179,13 +184,19 @@ class RegisterView extends GetView<AuthController> {
       ),
       child: TextField(
         controller: controller,
-        obscureText: isPassword,
+        obscureText: obscureText,
         keyboardType: keyboardType,
         style: GoogleFonts.poppins(color: Colors.black87),
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: GoogleFonts.poppins(color: Colors.grey[400], fontSize: 14),
           prefixIcon: Icon(prefixIcon, color: const Color(0xFF1E3A8A).withOpacity(0.6)),
+          suffixIcon: suffixIcon != null 
+            ? GestureDetector(
+                onTap: onSuffixTap,
+                child: Icon(suffixIcon, color: Colors.grey[400]),
+              )
+            : null,
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         ),

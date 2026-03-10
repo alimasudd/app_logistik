@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 
 class ApiProvider {
-  static const String baseUrl = 'http://192.168.1.5:80/api';
+  static const String baseUrl = 'https://cekdemo.com/ap/apilogistik/public/api';
+  // static const String baseUrl = 'http://192.168.1.5:80/api';
 
   Future<Map<String, String>> _getHeaders() async {
     final prefs = await SharedPreferences.getInstance();
