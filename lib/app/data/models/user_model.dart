@@ -24,16 +24,24 @@ class UserModel {
   });
 
   UserModel.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    nik = json['nik'];
-    nama = json['nama'];
-    email = json['email'];
-    hp = json['hp'];
-    levelId = json['level_id'];
-    statusAktif = json['status_aktif'];
-    jabatan = json['jabatan'];
-    jabatanId = json['jabatan_id'];
-    ktp = json['ktp'];
+    id = _toInt(json['id']);
+    nik = json['nik']?.toString();
+    nama = json['nama']?.toString();
+    email = json['email']?.toString();
+    hp = json['hp']?.toString();
+    levelId = _toInt(json['level_id']);
+    statusAktif = _toInt(json['status_aktif']);
+    jabatan = json['jabatan']?.toString();
+    jabatanId = _toInt(json['jabatan_id']);
+    ktp = json['ktp']?.toString();
+  }
+
+  static int? _toInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    if (value is double) return value.toInt();
+    return null;
   }
 
   Map<String, dynamic> toJson() {
