@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 
 class ApiProvider {
-  // Gunakan 10.0.2.2 jika di emulator Android, atau IP asli jika di HP riil
   static const String baseUrl = 'http://192.168.1.5:80/api';
 
   Future<Map<String, String>> _getHeaders() async {
@@ -49,7 +48,7 @@ class ApiProvider {
 
   Future<List<UserModel>> getUsers() async {
     final response = await http.get(
-      Uri.parse('$baseUrl/users'),
+      Uri.parse('$baseUrl/admin/users'),
       headers: await _getHeaders(),
     );
 
@@ -65,7 +64,7 @@ class ApiProvider {
 
   Future<http.Response> createUser(Map<String, dynamic> data) async {
     final response = await http.post(
-      Uri.parse('$baseUrl/users'),
+      Uri.parse('$baseUrl/admin/users'),
       headers: await _getHeaders(),
       body: jsonEncode(data),
     );
@@ -74,7 +73,7 @@ class ApiProvider {
 
   Future<http.Response> updateUser(int id, Map<String, dynamic> data) async {
     final response = await http.put(
-      Uri.parse('$baseUrl/users/$id'),
+      Uri.parse('$baseUrl/admin/users/$id'),
       headers: await _getHeaders(),
       body: jsonEncode(data),
     );
@@ -83,7 +82,7 @@ class ApiProvider {
 
   Future<http.Response> deleteUser(int id) async {
     final response = await http.delete(
-      Uri.parse('$baseUrl/users/$id'),
+      Uri.parse('$baseUrl/admin/users/$id'),
       headers: await _getHeaders(),
     );
     return response;
