@@ -9,7 +9,8 @@ class AuthController extends GetxController {
   final ApiProvider _apiProvider = ApiProvider();
   
   var isLoading = false.obs;
-  var isPasswordVisible = false.obs;
+  var isPasswordVisibleLogin = false.obs;
+  var isPasswordVisibleRegister = false.obs;
   var rememberMe = false.obs;
 
   // Login Controllers
@@ -109,6 +110,12 @@ class AuthController extends GetxController {
       final result = jsonDecode(response.body);
 
       if (response.statusCode == 201 || response.statusCode == 200) {
+        // Unfocus untuk menghindari error 'TextEditingController used after disposed'
+        FocusManager.instance.primaryFocus?.unfocus();
+        
+        // Beri jeda sangat singkat agar UI tenang sebelum pindah page
+        await Future.delayed(const Duration(milliseconds: 100));
+
         Get.offAllNamed(Routes.LOGIN); // Arahkan ke login dan hapus stack sebelumnya
         Get.snackbar('Sukses', 'Pendaftaran berhasil, silakan masuk',
             backgroundColor: Colors.green, colorText: Colors.white,
