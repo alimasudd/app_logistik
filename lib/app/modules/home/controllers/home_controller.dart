@@ -1,10 +1,9 @@
+import 'dart:convert';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../routes/app_pages.dart';
 
 class HomeController extends GetxController {
-  final storage = GetStorage();
-  
   var selectedIndex = 0.obs;
   var userName = 'User'.obs;
   var userEmail = ''.obs;
@@ -16,9 +15,11 @@ class HomeController extends GetxController {
     _loadUserProfile();
   }
 
-  void _loadUserProfile() {
-    final user = storage.read('user');
-    if (user != null) {
+  void _loadUserProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userJson = prefs.getString('user');
+    if (userJson != null) {
+      final user = jsonDecode(userJson);
       userName.value = user['nama'] ?? 'User';
       userEmail.value = user['email'] ?? '';
       userLevel.value = user['level_id'] ?? 0;
@@ -29,9 +30,10 @@ class HomeController extends GetxController {
     selectedIndex.value = index;
   }
 
-  void logout() {
-    storage.remove('token');
-    storage.remove('user');
+  void logout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('token');
+    await prefs.remove('user');
     Get.offAllNamed(Routes.LOGIN);
   }
 }

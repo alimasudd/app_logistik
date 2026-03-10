@@ -92,10 +92,44 @@ class HomeView extends GetView<HomeController> {
                   ],
                 ),
                 _buildExpansionTile(
-                  icon: Icons.account_balance_wallet_rounded,
+                  icon: Icons.payments_outlined,
                   title: 'Keuangan',
                   items: [
-                    _buildSubItem(18, 'Kas & Bank'),
+                    _buildNestedExpansionTile(
+                      icon: Icons.donut_large_rounded,
+                      title: 'Arus Kas',
+                      items: [
+                        _buildSubItem(20, 'Kas Masuk', leftPadding: 64),
+                        _buildSubItem(21, 'Kas Keluar', leftPadding: 64),
+                        _buildSubItem(22, 'Kas Mutasi', leftPadding: 64),
+                        _buildSubItem(23, 'Kas Keluar - Bulan', leftPadding: 64),
+                      ],
+                    ),
+                    _buildNestedExpansionTile(
+                      icon: Icons.description_outlined,
+                      title: 'Beban Usaha',
+                      items: [
+                        _buildSubItem(24, 'Beban Umum', leftPadding: 64),
+                      ],
+                    ),
+                    _buildNestedExpansionTile(
+                      icon: Icons.attach_money_rounded,
+                      title: 'Piutang',
+                      items: [
+                        _buildSubItem(25, 'Pribadi', leftPadding: 64),
+                        _buildSubItem(26, 'Shipper', leftPadding: 64),
+                        _buildSubItem(27, 'Lunas', leftPadding: 64),
+                      ],
+                    ),
+                    _buildNestedExpansionTile(
+                      icon: Icons.payments_outlined,
+                      title: 'Laporan',
+                      items: [
+                        _buildSubItem(28, 'Profit', leftPadding: 64),
+                        _buildSubItem(29, 'Masuk', leftPadding: 64),
+                        _buildSubItem(30, 'Piutang', leftPadding: 64),
+                      ],
+                    ),
                   ],
                 ),
                 const Padding(
@@ -194,14 +228,14 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildExpansionTile({required IconData icon, required String title, required List<Widget> items}) {
+  Widget _buildExpansionTile({required IconData icon, required String title, required List<Widget> items, Color? titleColor}) {
     return Theme(
       data: ThemeData(dividerColor: Colors.transparent),
       child: ExpansionTile(
         leading: Icon(icon, color: Colors.grey[400], size: 22),
         title: Text(
           title,
-          style: GoogleFonts.poppins(color: Colors.grey[300], fontSize: 14),
+          style: GoogleFonts.poppins(color: titleColor ?? Colors.grey[300], fontSize: 14),
         ),
         iconColor: Colors.white,
         collapsedIconColor: Colors.grey,
@@ -210,11 +244,29 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildSubItem(int index, String title) {
+  Widget _buildNestedExpansionTile({required IconData icon, required String title, required List<Widget> items}) {
+    return Theme(
+      data: ThemeData(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.only(left: 16, right: 16),
+        leading: Icon(icon, color: Colors.grey[400], size: 20),
+        title: Text(
+          title,
+          style: GoogleFonts.poppins(color: Colors.grey[400], fontSize: 13),
+        ),
+        trailing: Icon(Icons.chevron_left_rounded, size: 16, color: Colors.grey[600]), // Custom trailing as per image
+        iconColor: Colors.white,
+        collapsedIconColor: Colors.grey,
+        children: items,
+      ),
+    );
+  }
+
+  Widget _buildSubItem(int index, String title, {double leftPadding = 48}) {
     return Obx(() {
       final isSelected = controller.selectedIndex.value == index;
       return ListTile(
-        contentPadding: const EdgeInsets.only(left: 48),
+        contentPadding: EdgeInsets.only(left: leftPadding),
         leading: Icon(
           Icons.radio_button_unchecked_rounded,
           size: 14,

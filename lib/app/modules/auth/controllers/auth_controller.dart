@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/providers/api_provider.dart';
 import '../../../routes/app_pages.dart';
 
 class AuthController extends GetxController {
   final ApiProvider _apiProvider = ApiProvider();
-  final storage = GetStorage();
   
   var isLoading = false.obs;
   var isPasswordVisible = false.obs;
@@ -47,14 +46,24 @@ class AuthController extends GetxController {
 
       if (response.statusCode == 200 && result['success']) {
         final token = result['data']['access_token'];
-        storage.write('token', token);
+        
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('token', token);
         
         // Get Profile to know user level
         final profileResponse = await _apiProvider.getProfile();
         final profileResult = jsonDecode(profileResponse.body);
         
         if (profileResponse.statusCode == 200) {
-          storage.write('user', profileResult['data']);
+          final userData = profileResult['data'];
+          await prefs.setString('user', jsonEncode(userData));
+          
+          if (rememberMe.value) {
+            await prefs.setString('remember_email', loginEmailController.text);
+          } else {
+            await prefs.remove('remember_email');
+          }
+          
           Get.offAllNamed(Routes.HOME);
         }
       } else {
@@ -111,6 +120,21 @@ class AuthController extends GetxController {
       debugPrint('Register Connection Error: $e');
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadRememberedEmail();
+  }
+
+  void _loadRememberedEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? rememberedEmail = prefs.getString('remember_email');
+    if (rememberedEmail != null) {
+      loginEmailController.text = rememberedEmail;
+      rememberMe.value = true;
     }
   }
 
