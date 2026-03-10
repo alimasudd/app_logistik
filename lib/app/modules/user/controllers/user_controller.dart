@@ -63,7 +63,8 @@ class UserController extends GetxController {
     isLoading.value = true;
     try {
       final data = await _apiProvider.getUsers();
-      users.assignAll(data);
+      // Filter out users with level_id 0 if required by UI logic
+      users.assignAll(data.where((u) => u.levelId != 0).toList());
     } catch (e) {
       debugPrint('Fetch Users Error: $e');
       Get.snackbar('Error', 'Gagal mengambil data user',
@@ -107,6 +108,8 @@ class UserController extends GetxController {
       };
 
       final response = await _apiProvider.createUser(data);
+      final result = jsonDecode(response.body);
+
       if (response.statusCode == 201 || response.statusCode == 200) {
         Get.back();
         fetchUsers();
@@ -114,9 +117,27 @@ class UserController extends GetxController {
             backgroundColor: Colors.green, colorText: Colors.white);
         debugPrint('Add User Success');
       } else {
-        final result = jsonDecode(response.body);
-        Get.snackbar('Gagal', result['message'] ?? 'Gagal menambah user',
-            backgroundColor: Colors.red, colorText: Colors.white);
+        String errorMessage = result['message'] ?? 'Gagal menambah user';
+        
+        // Cek jika ada detail error validasi dari Laravel
+        if (result['errors'] != null) {
+          Map<String, dynamic> errors = result['errors'];
+          List<String> errorList = [];
+          errors.forEach((key, value) {
+            if (value is List) {
+              errorList.add(value.join(', '));
+            } else {
+              errorList.add(value.toString());
+            }
+          });
+          if (errorList.isNotEmpty) {
+            errorMessage = errorList.join('\n');
+          }
+        }
+
+        Get.snackbar('Gagal', errorMessage,
+            backgroundColor: Colors.red, colorText: Colors.white,
+            duration: const Duration(seconds: 4));
         debugPrint('Add User Failed: ${response.body}');
       }
     } catch (e) {
@@ -153,6 +174,8 @@ class UserController extends GetxController {
       }
 
       final response = await _apiProvider.updateUser(id, data);
+      final result = jsonDecode(response.body);
+
       if (response.statusCode == 200) {
         Get.back();
         fetchUsers();
@@ -160,9 +183,27 @@ class UserController extends GetxController {
             backgroundColor: Colors.green, colorText: Colors.white);
         debugPrint('Edit User Success');
       } else {
-        final result = jsonDecode(response.body);
-        Get.snackbar('Gagal', result['message'] ?? 'Gagal memperbarui user',
-            backgroundColor: Colors.red, colorText: Colors.white);
+        String errorMessage = result['message'] ?? 'Gagal memperbarui user';
+        
+        // Cek jika ada detail error validasi dari Laravel
+        if (result['errors'] != null) {
+          Map<String, dynamic> errors = result['errors'];
+          List<String> errorList = [];
+          errors.forEach((key, value) {
+            if (value is List) {
+              errorList.add(value.join(', '));
+            } else {
+              errorList.add(value.toString());
+            }
+          });
+          if (errorList.isNotEmpty) {
+            errorMessage = errorList.join('\n');
+          }
+        }
+
+        Get.snackbar('Gagal', errorMessage,
+            backgroundColor: Colors.red, colorText: Colors.white,
+            duration: const Duration(seconds: 4));
         debugPrint('Edit User Failed: ${response.body}');
       }
     } catch (e) {
@@ -210,9 +251,15 @@ class UserController extends GetxController {
     emailController.text = user.email ?? '';
     hpController.text = user.hp ?? '';
     ktpController.text = user.ktp ?? '';
-    selectedLevel.value = user.levelId ?? 5;
+    
+    // Ensure selectedLevel is one of the valid options (1-8), default to 5 if 0 or null
+    if (user.levelId == null || user.levelId == 0) {
+      selectedLevel.value = 5;
+    } else {
+      selectedLevel.value = user.levelId!;
+    }
+    
     selectedStatus.value = user.statusAktif ?? 1;
-    selectedJabatan.value = user.jabatan ?? '-';
     passwordController.clear();
   }
 
