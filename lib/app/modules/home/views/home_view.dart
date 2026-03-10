@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controllers/home_controller.dart';
+import '../../user/views/user_view.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({Key? key}) : super(key: key);
@@ -31,6 +32,8 @@ class HomeView extends GetView<HomeController> {
         switch (controller.selectedIndex.value) {
           case 0:
             return _buildDashboardContent();
+          case 5:
+            return const UserView();
           default:
             return _buildPlaceholder(controller.selectedIndex.value);
         }

@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../data/providers/confirm_dialog.dart';
 import '../../../routes/app_pages.dart';
 
 class HomeController extends GetxController {
@@ -30,10 +32,20 @@ class HomeController extends GetxController {
     selectedIndex.value = index;
   }
 
-  void logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('token');
-    await prefs.remove('user');
-    Get.offAllNamed(Routes.LOGIN);
+  void logout() {
+    ConfirmDialog.show(
+      title: 'Konfirmasi Log Out',
+      message: 'Apakah Anda yakin ingin keluar dari aplikasi?',
+      confirmText: 'Ya, Keluar',
+      confirmColor: Colors.red,
+      icon: Icons.logout_rounded,
+      onConfirm: () async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove('token');
+        await prefs.remove('user');
+        debugPrint('Logout Success: Session Cleared');
+        Get.offAllNamed(Routes.LOGIN);
+      },
+    );
   }
 }
