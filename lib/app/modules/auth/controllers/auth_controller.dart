@@ -104,15 +104,35 @@ class AuthController extends GetxController {
       final response = await _apiProvider.register(data);
       final result = jsonDecode(response.body);
 
-      if (response.statusCode == 201 && result['success']) {
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        Get.offAllNamed(Routes.LOGIN); // Arahkan ke login dan hapus stack sebelumnya
         Get.snackbar('Sukses', 'Pendaftaran berhasil, silakan masuk',
-            backgroundColor: Colors.green, colorText: Colors.white);
-        debugPrint('Register Success: ${result['message']}');
-        Get.back();
+            backgroundColor: Colors.green, colorText: Colors.white,
+            duration: const Duration(seconds: 4));
+        debugPrint('Register Success');
       } else {
-        Get.snackbar('Registrasi Gagal', result['message'] ?? 'Data tidak valid',
-            backgroundColor: Colors.red, colorText: Colors.white);
-        debugPrint('Register Failed: ${result['message'] ?? 'Data tidak valid'}');
+        String errorMessage = result['message'] ?? 'Data tidak valid';
+        
+        // Parsing error detail dari Laravel (key 'data')
+        if (result['data'] != null && result['data'] is Map) {
+          Map<String, dynamic> errors = result['data'];
+          List<String> errorList = [];
+          errors.forEach((key, value) {
+            if (value is List) {
+              errorList.add(value.join(', '));
+            } else {
+              errorList.add(value.toString());
+            }
+          });
+          if (errorList.isNotEmpty) {
+            errorMessage = errorList.join('\n');
+          }
+        }
+
+        Get.snackbar('Registrasi Gagal', errorMessage,
+            backgroundColor: Colors.red, colorText: Colors.white,
+            duration: const Duration(seconds: 5));
+        debugPrint('Register Failed: ${response.body}');
       }
     } catch (e) {
       Get.snackbar('Error', 'Terjadi kesalahan koneksi',

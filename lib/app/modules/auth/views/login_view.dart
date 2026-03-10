@@ -27,154 +27,152 @@ class LoginView extends GetView<AuthController> {
             ),
           ),
           SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Logistics Icon/Logo
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E3A8A).withOpacity(0.1),
-                          shape: BoxShape.circle,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(left: 32, right: 32, top: 40, bottom: 32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Logistics Icon/Logo
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(10), // Sedikit dikurangi agar gambarnya pas
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E3A8A).withOpacity(0.05),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Image.asset(
+                        'assets/icons/logistic.png',
+                        width: 100,
+                        height: 100,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    'Selamat Datang',
+                    style: GoogleFonts.poppins(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF1E3A8A),
+                    ),
+                  ),
+                  Text(
+                    'Masuk ke akun Logistik Anda',
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                  const SizedBox(height: 48),
+                  
+                  // Email Field
+                  _buildLabel('Email'),
+                  const SizedBox(height: 8),
+                  _buildTextField(
+                    controller: controller.loginEmailController,
+                    hintText: 'user@example.com',
+                    prefixIcon: Icons.email_outlined,
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // Password Field
+                  _buildLabel('Password'),
+                  const SizedBox(height: 8),
+                  Obx(() => _buildTextField(
+                    controller: controller.loginPasswordController,
+                    hintText: 'Min. 8 karakter',
+                    isPassword: true,
+                    obscureText: !controller.isPasswordVisible.value,
+                    prefixIcon: Icons.lock_outline_rounded,
+                    suffixIcon: controller.isPasswordVisible.value 
+                        ? Icons.visibility_off_outlined 
+                        : Icons.visibility_outlined,
+                    onSuffixTap: () => controller.togglePasswordVisibility(),
+                  )),
+                  const SizedBox(height: 16),
+                  
+                  // Remember Me & Forgot Password
+                  Row(
+                    children: [
+                      Obx(() => Checkbox(
+                        value: controller.rememberMe.value,
+                        onChanged: (val) => controller.rememberMe.value = val!,
+                        activeColor: const Color(0xFF1E3A8A),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                      )),
+                      Text(
+                        'Ingat Saya',
+                        style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[700]),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () {},
+                        child: Text(
+                          'Lupa Password?',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF1E3A8A),
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.local_shipping_rounded,
-                          size: 64,
-                          color: Color(0xFF1E3A8A),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  
+                  // Login Button
+                  Obx(() => SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: controller.isLoading.value ? null : () => controller.login(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E3A8A),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
+                        elevation: 8,
+                        shadowColor: const Color(0xFF1E3A8A).withOpacity(0.4),
                       ),
+                      child: controller.isLoading.value
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : Text(
+                              'MASUK',
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
                     ),
-                    const SizedBox(height: 32),
-                    Text(
-                      'Selamat Datang',
-                      style: GoogleFonts.poppins(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1E3A8A),
-                      ),
-                    ),
-                    Text(
-                      'Masuk ke akun Logistik Anda',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                    const SizedBox(height: 48),
-                    
-                    // Email Field
-                    _buildLabel('Email'),
-                    const SizedBox(height: 8),
-                    _buildTextField(
-                      controller: controller.loginEmailController,
-                      hintText: 'user@example.com',
-                      prefixIcon: Icons.email_outlined,
-                    ),
-                    const SizedBox(height: 24),
-                    
-                    // Password Field
-                    _buildLabel('Password'),
-                    const SizedBox(height: 8),
-                    Obx(() => _buildTextField(
-                      controller: controller.loginPasswordController,
-                      hintText: 'Min. 8 karakter',
-                      isPassword: true,
-                      obscureText: !controller.isPasswordVisible.value,
-                      prefixIcon: Icons.lock_outline_rounded,
-                      suffixIcon: controller.isPasswordVisible.value 
-                          ? Icons.visibility_off_outlined 
-                          : Icons.visibility_outlined,
-                      onSuffixTap: () => controller.togglePasswordVisibility(),
-                    )),
-                    const SizedBox(height: 16),
-                    
-                    // Remember Me & Forgot Password
-                    Row(
+                  )),
+                  const SizedBox(height: 24),
+                  
+                  // Register Link
+                  Center(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Obx(() => Checkbox(
-                          value: controller.rememberMe.value,
-                          onChanged: (val) => controller.rememberMe.value = val!,
-                          activeColor: const Color(0xFF1E3A8A),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                        )),
                         Text(
-                          'Ingat Saya',
-                          style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey[700]),
+                          'Belum punya akun? ',
+                          style: GoogleFonts.poppins(color: Colors.grey[600]),
                         ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () {},
+                        GestureDetector(
+                          onTap: () => Get.toNamed(Routes.REGISTER),
                           child: Text(
-                            'Lupa Password?',
+                            'Daftar Sekarang',
                             style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.bold,
                               color: const Color(0xFF1E3A8A),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 32),
-                    
-                    // Login Button
-                    Obx(() => SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ElevatedButton(
-                        onPressed: controller.isLoading.value ? null : () => controller.login(),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E3A8A),
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          elevation: 8,
-                          shadowColor: const Color(0xFF1E3A8A).withOpacity(0.4),
-                        ),
-                        child: controller.isLoading.value
-                            ? const CircularProgressIndicator(color: Colors.white)
-                            : Text(
-                                'MASUK',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                      ),
-                    )),
-                    const SizedBox(height: 24),
-                    
-                    // Register Link
-                    Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Belum punya akun? ',
-                            style: GoogleFonts.poppins(color: Colors.grey[600]),
-                          ),
-                          GestureDetector(
-                            onTap: () => Get.toNamed(Routes.REGISTER),
-                            child: Text(
-                              'Daftar Sekarang',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF1E3A8A),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

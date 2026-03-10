@@ -31,15 +31,7 @@ class RegisterView extends GetView<AuthController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 20),
-              Text(
-                'Buat Akun Baru',
-                style: GoogleFonts.poppins(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF1E3A8A),
-                ),
-              ),
+              const SizedBox(height: 10),
               Text(
                 'Lengkapi data di bawah ini untuk mendaftar',
                 style: GoogleFonts.poppins(
@@ -50,7 +42,7 @@ class RegisterView extends GetView<AuthController> {
               const SizedBox(height: 40),
               
               // NIK Field
-              _buildLabel('NIK (16 Digit)'),
+              _buildLabel('NIK'),
               const SizedBox(height: 8),
               _buildTextField(
                 controller: controller.regNikController,
