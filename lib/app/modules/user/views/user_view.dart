@@ -33,9 +33,18 @@ class UserView extends GetView<UserController> {
                 );
               }
               return ListView.builder(
+                controller: controller.scrollController, // Attach scroll controller
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                itemCount: controller.users.length,
+                itemCount: controller.users.length + 1, // Add one for loading indicator
                 itemBuilder: (context, index) {
+                  if (index == controller.users.length) {
+                    return Obx(() => controller.isMoreLoading.value
+                        ? const Padding(
+                            padding: EdgeInsets.all(16.0),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        : const SizedBox(height: 80)); // Bottom padding
+                  }
                   return _buildUserCard(controller.users[index]);
                 },
               );

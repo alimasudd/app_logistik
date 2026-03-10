@@ -10,6 +10,10 @@ class UserController extends GetxController {
   
   var users = <UserModel>[].obs;
   var isLoading = false.obs;
+  var isMoreLoading = false.obs;
+  var currentPage = 1;
+  var lastPage = 1;
+  final scrollController = ScrollController();
 
   // Form Controllers
   final nikController = TextEditingController();
@@ -57,20 +61,53 @@ class UserController extends GetxController {
   void onInit() {
     super.onInit();
     fetchUsers();
+    scrollController.addListener(_scrollListener);
+  }
+
+  void _scrollListener() {
+    if (scrollController.position.pixels == scrollController.position.maxScrollExtent) {
+      if (currentPage < lastPage && !isMoreLoading.value) {
+        loadMore();
+      }
+    }
   }
 
   Future<void> fetchUsers() async {
     isLoading.value = true;
+    currentPage = 1;
     try {
-      final data = await _apiProvider.getUsers();
+      final result = await _apiProvider.getUsers(page: currentPage, perPage: 20);
+      List<UserModel> fetchedUsers = result['users'];
+      lastPage = result['last_page'];
+      
       // Filter out users with level_id 0 if required by UI logic
-      users.assignAll(data.where((u) => u.levelId != 0).toList());
+      users.assignAll(fetchedUsers.where((u) => u.levelId != 0).toList());
+      debugPrint('Fetch Users Success: ${users.length} items');
     } catch (e) {
       debugPrint('Fetch Users Error: $e');
       Get.snackbar('Error', 'Gagal mengambil data user',
           backgroundColor: Colors.red, colorText: Colors.white);
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> loadMore() async {
+    isMoreLoading.value = true;
+    currentPage++;
+    try {
+      final result = await _apiProvider.getUsers(page: currentPage, perPage: 20);
+      List<UserModel> fetchedUsers = result['users'];
+      lastPage = result['last_page'];
+      
+      // Filter level_id 0 and add to list
+      users.addAll(fetchedUsers.where((u) => u.levelId != 0).toList());
+      debugPrint('Load More Success: Current items ${users.length}');
+    } catch (e) {
+      debugPrint('Load More Error: $e');
+      currentPage--; // Revert page on error
+    } finally {
+      isMoreLoading.value = false;
     }
   }
 
@@ -119,9 +156,9 @@ class UserController extends GetxController {
       } else {
         String errorMessage = result['message'] ?? 'Gagal menambah user';
         
-        // Cek jika ada detail error validasi dari Laravel
-        if (result['errors'] != null) {
-          Map<String, dynamic> errors = result['errors'];
+        // Cek jika ada detail error validasi dari Laravel (dalam key 'data')
+        if (result['data'] != null && result['data'] is Map) {
+          Map<String, dynamic> errors = result['data'];
           List<String> errorList = [];
           errors.forEach((key, value) {
             if (value is List) {
@@ -185,9 +222,9 @@ class UserController extends GetxController {
       } else {
         String errorMessage = result['message'] ?? 'Gagal memperbarui user';
         
-        // Cek jika ada detail error validasi dari Laravel
-        if (result['errors'] != null) {
-          Map<String, dynamic> errors = result['errors'];
+        // Cek jika ada detail error validasi dari Laravel (dalam key 'data')
+        if (result['data'] != null && result['data'] is Map) {
+          Map<String, dynamic> errors = result['data'];
           List<String> errorList = [];
           errors.forEach((key, value) {
             if (value is List) {
@@ -274,6 +311,7 @@ class UserController extends GetxController {
 
   @override
   void onClose() {
+    scrollController.dispose();
     nikController.dispose();
     namaController.dispose();
     emailController.dispose();

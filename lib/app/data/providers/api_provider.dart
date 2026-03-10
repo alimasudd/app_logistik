@@ -46,16 +46,20 @@ class ApiProvider {
     return response;
   }
 
-  Future<List<UserModel>> getUsers() async {
+  Future<Map<String, dynamic>> getUsers({int page = 1, int perPage = 20}) async {
     final response = await http.get(
-      Uri.parse('$baseUrl/admin/users'),
+      Uri.parse('$baseUrl/admin/users?page=$page&per_page=$perPage'),
       headers: await _getHeaders(),
     );
 
     if (response.statusCode == 200) {
       final decoded = jsonDecode(response.body);
-      final List data = decoded['data']['users']; // Fixed mapping
-      return data.map((json) => UserModel.fromJson(json)).toList();
+      final List usersData = decoded['data']['users'];
+      return {
+        'users': usersData.map((json) => UserModel.fromJson(json)).toList(),
+        'last_page': decoded['data']['pagination']['last_page'],
+        'current_page': decoded['data']['pagination']['current_page'],
+      };
     } else {
       debugPrint('Get Users Failed: ${response.statusCode} - ${response.body}');
       throw Exception('Gagal memuat data user: ${response.statusCode}');
