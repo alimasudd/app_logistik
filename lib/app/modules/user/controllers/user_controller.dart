@@ -20,8 +20,9 @@ class UserController extends GetxController {
   final ktpController = TextEditingController();
 
   // Dropdown Values
-  var selectedLevel = 5.obs; // Default to Supervisor (5) as per API
-  var selectedStatus = 1.obs; // 1 = Aktif
+  var selectedLevel = 5.obs; 
+  var selectedStatus = 1.obs;
+  var selectedJabatan = '-'.obs;
 
   // Level Options
   final List<Map<String, dynamic>> levelOptions = [
@@ -37,8 +38,19 @@ class UserController extends GetxController {
 
   // Status Options
   final List<Map<String, dynamic>> statusOptions = [
-    {'id': 1, 'name': '1. Aktif'},
-    {'id': 0, 'name': '0. Tidak Aktif'},
+    {'id': 1, 'name': 'Aktif'},
+    {'id': 0, 'name': 'Tidak Aktif'},
+  ];
+
+  // Jabatan Options (Simplified based on image)
+  final List<String> jabatanOptions = [
+    '-',
+    'Manager',
+    'Finance',
+    'Operator',
+    'Supervisor',
+    'Staf',
+    'Driver',
   ];
 
   @override
@@ -70,13 +82,13 @@ class UserController extends GetxController {
     ktpController.clear();
     selectedLevel.value = 5;
     selectedStatus.value = 1;
+    selectedJabatan.value = '-';
   }
 
   Future<void> addUser() async {
-    if (nikController.text.isEmpty || namaController.text.isEmpty || emailController.text.isEmpty || passwordController.text.isEmpty) {
-      Get.snackbar('Error', 'Nik, Nama, Email, dan Password wajib diisi',
+    if (namaController.text.isEmpty || emailController.text.isEmpty || passwordController.text.isEmpty) {
+      Get.snackbar('Error', 'Nama, Email, dan Password wajib diisi',
           backgroundColor: Colors.red, colorText: Colors.white);
-      debugPrint('Add User Error: Mandatory field kosong');
       return;
     }
 
@@ -85,11 +97,12 @@ class UserController extends GetxController {
       final data = {
         'nik': nikController.text,
         'nama': namaController.text,
-        'level_id': selectedLevel.value,
         'email': emailController.text,
         'password': passwordController.text,
-        'status_aktif': selectedStatus.value,
         'hp': hpController.text,
+        'level_id': selectedLevel.value,
+        'status_aktif': selectedStatus.value,
+        'jabatan': selectedJabatan.value,
         'ktp': ktpController.text,
       };
 
@@ -127,10 +140,11 @@ class UserController extends GetxController {
       final data = {
         'nik': nikController.text,
         'nama': namaController.text,
-        'level_id': selectedLevel.value,
         'email': emailController.text,
-        'status_aktif': selectedStatus.value,
         'hp': hpController.text,
+        'level_id': selectedLevel.value,
+        'status_aktif': selectedStatus.value,
+        'jabatan': selectedJabatan.value,
         'ktp': ktpController.text,
       };
 
@@ -195,9 +209,10 @@ class UserController extends GetxController {
     namaController.text = user.nama ?? '';
     emailController.text = user.email ?? '';
     hpController.text = user.hp ?? '';
-    ktpController.text = ''; // API might not return this easily
+    ktpController.text = user.ktp ?? '';
     selectedLevel.value = user.levelId ?? 5;
     selectedStatus.value = user.statusAktif ?? 1;
+    selectedJabatan.value = user.jabatan ?? '-';
     passwordController.clear();
   }
 
